@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Meal Planner</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    input, select { margin: 5px; }
+    .meal { border: 1px solid #ccc; padding: 10px; margin: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Meal Planner</h1>
+
+  <h2>Add Meal</h2>
+  <input type="text" id="mealName" placeholder="Meal name">
+  <input type="text" id="ingredients" placeholder="Ingredients (comma separated)">
+  <input type="number" id="cost" placeholder="Cost (£)">
+  <select id="category">
+    <option>Dinner</option>
+    <option>Lunch</option>
+    <option>Breakfast</option>
+    <option>Snack</option>
+  </select>
+  <button onclick="addMeal()">Add Meal</button>
+
+  <h2>Meals</h2>
+  <div id="mealList"></div>
+
+  <h2>Shopping List</h2>
+  <button onclick="generateShoppingList()">Generate List</button>
+  <pre id="shoppingList"></pre>
+
+  <script>
+    let meals = JSON.parse(localStorage.getItem("meals")) || [];
+
+    function addMeal() {
+      const meal = {
+        name: document.getElementById("mealName").value,
+        ingredients: document.getElementById("ingredients").value.split(","),
+        cost: parseFloat(document.getElementById("cost").value),
+        category: document.getElementById("category").value
+      };
+      meals.push(meal);
+      localStorage.setItem("meals", JSON.stringify(meals));
+      renderMeals();
+    }
+
+    function renderMeals() {
+      const container = document.getElementById("mealList");
+      container.innerHTML = "";
+      meals.forEach((m, i) => {
+        container.innerHTML += `<div class="meal">
+          <b>${m.name}</b> (£${m.cost.toFixed(2)}) - ${m.category}<br>
+          Ingredients: ${m.ingredients.join(", ")}<br>
+          <button onclick="deleteMeal(${i})">Delete</button>
+        </div>`;
+      });
+    }
+
+    function deleteMeal(i) {
+      meals.splice(i, 1);
+      localStorage.setItem("meals", JSON.stringify(meals));
+      renderMeals();
+    }
+
+    function generateShoppingList() {
+      let items = {};
+      let total = 0;
+      meals.forEach(m => {
+        m.ingredients.forEach(i => {
+          let item = i.trim().toLowerCase();
+          items[item] = (items[item] || 0) + 1;
+        });
+        total += m.cost;
+      });
+      let list = "Shopping List:\n";
+      for (let [item, count] of Object.entries(items)) {
+        list += `${item} x${count}\n`;
+      }
+      list += `\nTotal Cost: £${total.toFixed(2)}`;
+      document.getElementById("shoppingList").innerText = list;
+    }
+
+    renderMeals();
+  </script>
+</body>
+</html>
